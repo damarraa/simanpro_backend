@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('work_item_labors', function (Blueprint $table) {
             $table->id();
-            $table->string('labor_type');
+            // $table->string('labor_type');
+            $table->foreignId('labor_type_id')->constrained('labor_types')->cascadeOnDelete();
             $table->decimal('quantity', 10, 2);
             $table->decimal('rate', 15, 2);
             $table->unsignedBigInteger('work_item_id')->nullable();

@@ -13,6 +13,12 @@ class Client extends Model
         'client_name',
         'client_contact_person',
         'client_phone',
+        'address',
+        'email',
+        'website_link',
+        'client_type',
+        'industry',
+        'logo_path',
     ];
 
     public function project(): HasMany

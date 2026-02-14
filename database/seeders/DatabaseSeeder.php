@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleAndPermissionSeeder::class,
             UserSeeder::class,
+            AdditionalUserSeeder::class,
             ClientSeeder::class,
             JobSeeder::class,
             SupplierSeeder::class,
@@ -27,7 +28,31 @@ class DatabaseSeeder extends Seeder
 
             // Data Utama yang bergantung pada Master Data
             ProjectSeeder::class,
+            DailyProjectReportSeeder::class,
             InventoryStockSeeder::class,
+            VehicleSeeder::class,
+
+            // WorkListSeeder::class,
+            // SubWorkSeeder::class,
+            // SubWorkTemplateSeeder::class,
+
+            LaborTypeSeeder::class,
+            
+            // Batch Material dari RAB
+            MasterMaterialPartOneSeeder::class,
+            MasterMaterialPartTwoSeeder::class,
+            MasterMaterialPartThreeSeeder::class,
+            MasterMaterialPartFourSeeder::class,
+            MasterMaterialPartFiveSeeder::class,
+
+            // Set awal tanpa Permission sebelum ada RBAC
+            GiveAllPermissionSeeder::class,
+
+            // Batch SubWorkTemplate dari RAB
+            // SubWorkTemplatePartOneSeeder::class,
+
+            // Self-referencing (tree)
+            WorkTemplateSeeder::class,
         ]);
     }
 }

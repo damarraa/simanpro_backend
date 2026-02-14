@@ -11,11 +11,11 @@ class WorkItemMaterials extends Model
     protected $table = 'work_item_materials';
 
     protected $fillable = [
+        'work_item_id',
         'material_id',
         'quantity',
-        'unit',
         'unit_price',
-        'work_item_id',
+        'unit',
     ];
 
     public function workItem(): BelongsTo

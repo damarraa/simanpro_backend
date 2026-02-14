@@ -35,6 +35,45 @@ class UpdateProjectRequest extends FormRequest
             'contract_value' => 'sometimes|required|numeric|min:0',
             'total_budget' => 'sometimes|required|numeric|min:0',
             'status' => 'sometimes|required|in:On-Progress,Completed,Cancelled,Pending',
+            'location' => 'sometimes|nullable|string',
+            'latitude' => 'sometimes|nullable|string|max:255',
+            'longitude' => 'sometimes|nullable|string|max:255',
+            'fund_source' => 'sometimes|nullable|string|max:255',
+            'contract_type' => 'sometimes|nullable|string|max:255',
+
+            /**
+             * Update 11/07/2025
+             * Modifikasi dan penambahan assign team.
+             */
+            // 'team_members' => 'sometimes|nullable|array',
+            // 'team_members.*' => 'sometimes|integer|exists:users,id',
+
+            /**
+             * Update 09/09/2025
+             * Modifikasi teams() menjadi teamMembers() dan penambahan contacts.
+             */
+            'team_members' => 'nullable|array',
+            'team_members.*.role_in_project' => 'sometimes|nullable|string|max:255',
+            'team_members.*.user_id' => [
+                'nullable',
+                'integer',
+                'exists:users,id',
+                // Changes 08/09/2025
+                'required_without:team_members.*.contact_id',
+
+                // Original
+                // Rule::requiredIf(empty($this->input('team_members.*.contact_id')))
+            ],
+            'team_members.*.contact_id' => [
+                'nullable',
+                'integer',
+                'exists:contacts,id',
+                // Changes 08/09/2025
+                'required_without:team_members.*.user_id',
+
+                // Original
+                // Rule::requiredIf(empty($this->input('team_members.*.user_id')))
+            ],
         ];
     }
 }

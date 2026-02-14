@@ -21,40 +21,29 @@ class LoginController extends Controller
 
         if (!Auth::attempt($request->only('email', 'password'))) {
             throw ValidationException::withMessages([
-                'email' => ['Kredensial yang diberikan tidak cocok dengan catatan kami']
+                'email' => ['Kredensial tidak valid.']
             ]);
         }
 
         $user = $request->user();
+        
+        if ($user->is_active == 0) {
+            throw ValidationException::withMessages([
+                'email' => ['Akun Anda sedang dinonaktifkan. Silakan hubungi Admin.']
+            ]);
+        }
+        
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->getRoleNames()->first(),
+            ],
             'token' => $token
         ]);
-    }
-
-    public function register(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|string|unique:users',
-            'password' => 'required|string|min:8',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 400);
-        }
-
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password)
-        ]);
-
-        return response()->json([
-            'message' => 'Pengguna berhasil didaftarkan',
-            'user' => $user], 201);
     }
 
     public function logout(Request $request)
@@ -63,5 +52,11 @@ class LoginController extends Controller
         return response()->json([
             'message' => 'Logout berhasil'
         ]);
+    }
+    
+    public function me(Request $request)
+    {
+        $user = $request->user()->load('roles.permissions');
+        return new UserResource($user);
     }
 }

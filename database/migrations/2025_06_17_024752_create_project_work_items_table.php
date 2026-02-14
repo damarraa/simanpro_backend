@@ -21,7 +21,7 @@ return new class extends Migration
             $table->decimal('total_planned_amount', 15, 2)->default(0);
             $table->unsignedBigInteger('project_id')->nullable();
             $table->foreign('project_id')->references('id')->on('projects')->onDelete('set null');
-            $table->timestamps(); // ✅
+            $table->timestamps();
         });
     }
 

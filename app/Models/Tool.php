@@ -11,10 +11,11 @@ class Tool extends Model
     use HasFactory;
 
     protected $table = 'tools';
-    
+
     protected $fillable = [
         'tool_code',
         'name',
+        'category',
         'brand',
         'serial_number',
         'purchase_date',
@@ -22,6 +23,10 @@ class Tool extends Model
         'condition',
         'warranty_period',
         'picture_path'
+    ];
+    
+    protected $casts = [
+        'picture_path' => 'array',
     ];
 
     public function locations(): HasMany

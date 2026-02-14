@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Harian</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            margin: 0;
+            padding: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse !important;
+            margin: 0 0 0 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #000;
+            padding: 4px;
+            text-align: left;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        .main-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .col-no {
+            width: 30px;
+            max-width: 30px;
+            padding: 0 4px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .col-small {
+            width: 40px;
+            max-width: 40px;
+            padding: 0 4px;
+            text-align: center;
+        }
+
+        .col-medium {
+            width: 40px;
+            max-width: 40px;
+            padding: 0 4px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .col-jumlah {
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        .col-keahlian {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .col-pekerjaan {
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        .col-pengadaan {
+            text-align: center;
+        }
+
+        .col-jenis {
+            text-align: center;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .font-bold {
+            font-weight: bold;
+        }
+
+        .main-header {
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .compact-cell {
+            padding: 1px 2px;
+        }
+
+        .table-header {
+            margin-bottom: 0;
+        }
+
+        .table-body {
+            margin-top: 0;
+        }
+
+        .compact-row td,
+        .compact-row th {
+            padding: 2px 4px;
+        }
+
+        .vertical-header {
+            writing-mode: vertical-rl;
+            font-weight: bold;
+        }
+
+        td,
+        th {
+            line-height: 1.15;
+        }
+
+        th,
+        td {
+            border-style: solid;
+            border-width: 1px;
+        }
+
+        .title-large {
+            font-size: 16px;
+            text-align: center;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+    @forelse ($reports as $report)
+        <div class="report-container">
+
+            <table class="main-table table-header">
+                <colgroup>
+                    <col span="4">
+                    <col span="5">
+                    <col span="4">
+                    <col span="4">
+                </colgroup>
+
+                <thead>
+                    <tr>
+                        <th colspan="4" class="main-header title-large">LAPORAN HARIAN</th>
+
+                        <th colspan="5" class="compact-cell text-left">
+                            <p style="text-align: left; vertical-align: middle; margin:0; padding-left: 1px;">
+                                PROYEK: <strong>{{ $report->project->job_name ?? ($projectName ?? 'N/A') }}</strong>
+                            </p>
+                            <p style="text-align: left; vertical-align: middle; margin:0; padding-left: 1px;">
+                                LOKASI: <strong>{{ $report->project->location ?? '-' }}</strong>
+                            </p>
+                        </th>
+
+                        <th colspan="4" rowspan="2" class="compact-cell text-left">
+                            <p style="text-align: left; margin:0;"><strong>KONTRAKTOR PELAKSANA:</strong></p><br>
+                            @php
+                                $logoPath = public_path('prisan_banner.jpg');
+                                if (file_exists($logoPath)) {
+                                    $logoType = pathinfo($logoPath, PATHINFO_EXTENSION);
+                                    $logoData = file_get_contents($logoPath);
+                                    $logoBase64 = 'data:image/' . $logoType . ';base64,' . base64_encode($logoData);
+                                } else {
+                                    $logoBase64 = '';
+                                }
+                            @endphp
+
+                            @if ($logoBase64)
+                                <img src="{{ $logoBase64 }}" height="30px" width="200px"
+                                    alt="PT Prisan Artha Lestari">
+                            @else
+                                <p style="margin:0;">(Logo tidak ditemukan)</p>
+                            @endif
+                        </th>
+
+                        <th colspan="4" rowspan="2" class="compact-cell">
+                            <p style="text-align: left; margin:0;"><strong>PENGAWAS: .....</strong></p>
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <th colspan="4" class="compact-cell text-left" style="text-align: left;">
+                            Tanggal:
+                            {{ $report->report_date ? \Carbon\Carbon::parse($report->report_date)->translatedFormat('d/m/Y') : '-' }}
+                        </th>
+
+                        <th colspan="5" class="compact-cell text-left" style="text-align: left;">
+                            Lampiran:
+                            @php
+                                $hasLampiran = false;
+
+                                // 1. Cek dari Daily Report (Pictures & Attachments)
+                                $reportPictures = is_string($report->pictures)
+                                    ? json_decode($report->pictures, true)
+                                    : $report->pictures;
+                                $reportAttachments = is_string($report->attachments)
+                                    ? json_decode($report->attachments, true)
+                                    : $report->attachments;
+
+                                if (!empty($reportPictures) || !empty($reportAttachments)) {
+                                    $hasLampiran = true;
+                                }
+
+                                // 2. Cek dari Work Activities (Realization Docs)
+                                if (!$hasLampiran && !empty($report->workActivities)) {
+                                    foreach ($report->workActivities as $act) {
+                                        $docs = is_string($act->realization_docs_path)
+                                            ? json_decode($act->realization_docs_path, true)
+                                            : $act->realization_docs_path;
+                                        if (!empty($docs)) {
+                                            $hasLampiran = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            @endphp
+                            {{ $hasLampiran ? 'ADA' : 'TIDAK ADA' }}
+                        </th>
+                        {{-- <th colspan="5" class="compact-cell text-left" style="text-align: left;">
+                            Lampiran:
+                            @php
+                                $hasLampiran = false;
+                                if (!empty($report->workActivities)) {
+                                    $firstAct = $report->workActivities[0] ?? null;
+                                    if ($firstAct && !empty($firstAct->realization_docs_path)) {
+                                        $hasLampiran = true;
+                                    }
+                                }
+                            @endphp
+                            {{ $hasLampiran ? 'ADA' : 'TIDAK ADA' }}
+                        </th> --}}
+                    </tr>
+                </thead>
+            </table>
+
+            <table class="main-table table-body compact-row">
+                <colgroup>
+                    <!-- 17 logical columns -->
+                    <col class="col-no"> <!-- 1: No -->
+                    <col> <!-- 2: Keahlian -->
+                    <col> <!-- 3: (JUMLAH) - siang/malam header covers 2 cols but keep logical columns -->
+                    <col class="col-small"> <!-- 4: SIANG (small) -->
+                    <col class="col-small"> <!-- 5: MALAM (small) -->
+                    <col> <!-- 6: pekerjaan (colspan 3 in header maps to 3 logical cols; we'll map as 3) -->
+                    <col> <!-- 7 -->
+                    <col class="col-medium"> <!-- 8: VOL -->
+                    <col class="col-medium"> <!-- 9: SAT -->
+                    <col> <!-- 10: Pengadaan Bahan (colspan 2 -> map 2 logical) -->
+                    <col> <!-- 11 -->
+                    <col class="col-medium"> <!-- 12: Pengadaan Bahan VOL -->
+                    <col class="col-medium"> <!-- 13: Pengadaan Bahan SAT -->
+                    <col> <!-- 14: Pengadaan Alat (colspan 2) -->
+                    <col> <!-- 15 -->
+                    <col class="col-medium"> <!-- 16: Pengadaan Alat VOL -->
+                    <col class="col-medium"> <!-- 17: Pengadaan Alat SAT -->
+                </colgroup>
+
+                <thead>
+                    <tr class="main-header">
+                        <th rowspan="2" class="col-no">No.</th>
+                        <th rowspan="2" class="col-keahlian">KEAHLIAN TENAGA KERJA</th>
+
+                        <!-- JUMLAH (colspan 2 header SIANG/MALAM) -->
+                        <th colspan="2" class="col-jumlah">JUMLAH</th>
+
+                        <!-- PEKERJAAN (colspan 3) -->
+                        <th colspan="3" rowspan="2" class="col-pekerjaan">PEKERJAAN YANG DILAKSANAKAN PADA HARI INI</th>
+
+                        <!-- VOL / SAT untuk pekerjaan -->
+                        <th rowspan="2" class="vertical-header col-medium">VOL</th>
+                        <th rowspan="2" class="vertical-header col-medium">SAT</th>
+
+                        <!-- PENGADAAN BAHAN -->
+                        <th colspan="2" class="col-pengadaan">PENGADAAN BAHAN</th>
+                        <th rowspan="2" class="vertical-header col-medium">VOL</th>
+                        <th rowspan="2" class="vertical-header col-medium">SAT</th>
+
+                        <!-- PENGADAAN ALAT -->
+                        <th colspan="2" class="col-pengadaan">PENGADAAN ALAT</th>
+                        <th rowspan="2" class="vertical-header col-medium">VOL</th>
+                        <th rowspan="2" class="vertical-header col-medium">SAT</th>
+                    </tr>
+
+                    <tr class="main-header">
+                        <th class="col-small">SIANG</th>
+                        <th class="col-small">MALAM</th>
+
+                        <!-- untuk JENIS BAHAN dan JENIS ALAT -->
+                        <th colspan="2" class="col-jenis">JENIS BAHAN</th>
+                        <th colspan="2" class="col-jenis">JENIS ALAT</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @php
+                        $roles = $teamRoleList->values();
+                        $activities = collect($report->workActivities ?? []);
+                        $maxRows = max($roles->count(), $activities->count());
+                    @endphp
+
+                    @if ($maxRows === 0)
+                        <tr>
+                            <td colspan="17" class="text-center" style="padding: 10px;">- Tidak ada data -</td>
+                        </tr>
+                    @else
+                        @for ($i = 0; $i < $maxRows; $i++)
+                            <tr>
+                                {{-- Data Tenaga Kerja --}}
+                                @if (isset($roles[$i]))
+                                    <td class="text-center">{{ $i + 1 }}</td>
+                                    <td class="text-left">{{ strtoupper($roles[$i]->role) }}</td>
+                                    <td class="text-center">{{ $roles[$i]->count }}</td>
+                                    <td class="text-center">N/A</td>
+                                @else
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                @endif
+
+                                {{-- Aktivitas Kerja --}}
+                                @php
+                                    $act = $activities[$i] ?? null;
+                                @endphp
+
+                                @if ($act)
+                                    @php
+                                        $workName = $act->workItem->work_name ?? '';
+                                        $subWork = $act->workItem->sub_work_name ?? '';
+                                        $unit = $act->workItem->unit ?? 'Sat';
+                                        $vol = $act->realized_volume ?? '-';
+                                    @endphp
+                                    <td colspan="3" class="text-left">
+                                        {{ $subWork ? '- ' . $subWork : '' }}
+                                    </td>
+                                    <td class="text-center">{{ $vol }}</td>
+                                    <td class="text-center">{{ $unit }}</td>
+                                @else
+                                    <td colspan="3"></td>
+                                    <td></td>
+                                    <td></td>
+                                @endif
+
+                                {{-- Placeholder bahan & alat --}}
+                                <td colspan="2">-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td colspan="2">-</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                        @endfor
+                    @endif
+
+                    <!-- FOOTER KETERANGAN / INSTRUKSI / CUACA / DIBUAT OLEH -->
+                    <tr>
+                        <td colspan="4" style="text-align: left; font-weight: bold; border-bottom: 1px solid #fff;">
+                            KETERANGAN:</td>
+                        <td colspan="5" style="text-align: center; font-weight: bold;">INSTRUKSI/CATATAN SUPERVISOR
+                        </td>
+                        <td colspan="4" style="text-align: left; font-weight: bold; border-bottom: 1px solid #fff;">
+                            KEADAAN CUACA:</td>
+                        <td colspan="4" style="text-align: left; font-weight: bold; border-bottom: 1px solid #fff;">
+                            <strong>DIBUAT OLEH: KONTRAKTOR</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="4" rowspan="2" class="text-left">
+                            <p style="text-align: left; margin:0;">
+                                @if ($report->start_time && $report->end_time)
+                                    JAM KERJA SIANG:
+                                    {{ \Carbon\Carbon::parse($report->start_time)->diffInHours(\Carbon\Carbon::parse($report->end_time)) }}
+                                    Jam
+                                @else
+                                    JAM KERJA SIANG: - Jam
+                                @endif
+                            </p>
+                            
+                            <!--<p>Debugging waktu mulai {{ $report->start_time }} dan berakhir {{ $report->end_time }}</p>-->
+                            <!--<p>diffInHours: -->
+                            <!--{{ \Carbon\Carbon::parse($report->start_time)->diffInHours(\Carbon\Carbon::parse($report->end_time)) }}-->
+                            <!--</p>-->
+                            
+                            <!--<p>diffInMinutes: -->
+                            <!--{{ \Carbon\Carbon::parse($report->start_time)->diffInMinutes(\Carbon\Carbon::parse($report->end_time)) }}-->
+                            <!--</p>-->
+                            
+                            <!--<p>floatDiffInHours: -->
+                            <!--{{ \Carbon\Carbon::parse($report->start_time)->floatDiffInHours(\Carbon\Carbon::parse($report->end_time)) }}-->
+                            <!--</p>-->
+
+                            <p style="text-align: left; margin:0;">JAM KERJA MALAM: - Jam</p>
+                            <p style="text-align: left; margin:0;">
+                                HARI SEPENUHNYA DAPAT DIPERGUNAKAN <br>UNTUK BEKERJA KARENA: -
+                            </p>
+                            <p style="text-align: left; margin:0;">
+                                HARI SEBAGIAN DAPAT DIPERGUNAKAN <br>UNTUK BEKERJA KARENA: -
+                            </p>
+                            <p style="text-align: left; margin:0;">
+                                DARI JAM:
+                                {{ $report->start_time ? \Carbon\Carbon::parse($report->start_time)->format('H:i') : '-' }}
+                                -
+                                {{ $report->end_time ? \Carbon\Carbon::parse($report->end_time)->format('H:i') : '-' }}
+                            </p>
+                        </td>
+
+                        <td colspan="5" rowspan="2">
+                            <p style="text-align: left; margin:0;">{{ $report->notes ?? '-' }}</p>
+                        </td>
+
+                        <td colspan="4" rowspan="2">
+                            <p style="text-align: left; margin:0;">PAGI: Cerah</p>
+                            <p style="text-align: left; margin:0;">SIANG: Cerah</p>
+                            <p style="text-align: left; margin:0;">SORE: Cerah</p>
+                            <p style="text-align: left; margin:0;">MALAM: -</p>
+                        </td>
+
+                        <td colspan="4">
+                            <p style="text-align: left; margin:0;">NAMA: ...</p>
+                            <p style="text-align: left; margin:0;">JABATAN: ...</p>
+                            <p style="text-align: left; margin:0;">TANDA TANGAN:&nbsp;</p>
+                            <br>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="4" style="text-align: left; margin:0;">
+                            <strong>DISETUJUI OLEH: ...</strong>
+                            <p style="text-align: left; margin:0;">NAMA: ...</p>
+                            <p style="text-align: left; margin:0;">JABATAN: ...</p>
+                            <p style="text-align: left; margin:0;">TANDA TANGAN:&nbsp;</p>
+                            <br>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        @if (!$loop->last)
+            <div class="page-break"></div>
+        @endif
+    @empty
+        <p style="text-align: center; font-weight: bold;">Tidak ada data laporan harian.</p>
+    @endforelse
+</body>
+
+</html>

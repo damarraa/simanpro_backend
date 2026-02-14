@@ -16,11 +16,14 @@ class VehicleAssignment extends Model
         'vehicle_id',
         'user_id',
         'project_id',
+        'vehicle_requisition_id',
         'start_datetime',
         'end_datetime',
         'start_odometer',
         'end_odometer',
-        'notes'
+        'return_pdf_path',
+        'received_by',
+        'notes',
     ];
 
     public function vehicle()
@@ -28,7 +31,17 @@ class VehicleAssignment extends Model
         return $this->belongsTo(Vehicle::class, 'vehicle_id');
     }
 
+    public function vehicleRequisition(): BelongsTo
+    {
+        return $this->belongsTo(VehicleRequisition::class);
+    }
+
     public function driver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
@@ -36,5 +49,10 @@ class VehicleAssignment extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+    
+    public function receiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'received_by');
     }
 }

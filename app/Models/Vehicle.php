@@ -26,8 +26,10 @@ class Vehicle extends Model
         'vehicle_identity_number',
         'engine_number',
         'tax_due_date',
+        'status',
         'notes',
         'docs_path',
+        'picture_path',
         'pic_user_id'
     ];
 
@@ -44,5 +46,21 @@ class Vehicle extends Model
     public function pic(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pic_user_id');
+    }
+
+    /**
+     * Scope expired notification untuk STNK.
+     */
+    public function scopeLicenseExpiringIn($query, int $days)
+    {
+        return $query->whereDate('license_expiry_date', now()->addDays($days)->toDateString());
+    }
+
+    /**
+     * Scope expired notification untuk Pajak Kendaraan.
+     */
+    public function scopeTaxDueIn($query, int $days)
+    {
+        return $query->whereDate('tax_due_date', now()->addDays($days)->toDateString());
     }
 }

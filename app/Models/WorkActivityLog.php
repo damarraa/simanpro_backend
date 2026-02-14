@@ -20,6 +20,11 @@ class WorkActivityLog extends Model
         'created_by',
     ];
 
+    protected $casts = [
+        'realization_docs_path' => 'array',
+        'control_docs_path' => 'array',
+    ];
+
     public function workItem(): BelongsTo
     {
         return $this->belongsTo(ProjectWorkItem::class, 'work_item_id');
@@ -28,5 +33,10 @@ class WorkActivityLog extends Model
     public function dailyReport(): BelongsTo
     {
         return $this->belongsTo(DailyProjectReport::class, 'daily_project_report_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

@@ -30,11 +30,20 @@ class ProjectSeeder extends Seeder
             'end_date' => now()->addMonths(6),
             'contract_value' => 500000000,
             'total_budget' => 450000000,
-            'latitude' => 123456,
-            'longitude' => 123456,
+            'latitude' => '0.507067',
+            'longitude' => '101.447779',
             'status' => 'On-Progress',
         ]);
 
-        $project->team()->attach($projectManager->id);
+        // Relasi lama
+        // $project->team()->attach($projectManager->id);
+
+        // Relasi baru - 04/09/25 v1
+        if ($projectManager) {
+            $project->teamMembers()->create([
+                'user_id' => $projectManager->id,
+                'role_in_project' => 'Project Manager'
+            ]);
+        }
     }
 }

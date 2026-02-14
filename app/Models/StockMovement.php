@@ -15,6 +15,7 @@ class StockMovement extends Model
     protected $fillable = [
         'material_id',
         'warehouse_id',
+        'supplier_id',
         'user_id',
         'quantity',
         'type',
@@ -35,6 +36,11 @@ class StockMovement extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+    
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     public function movable()

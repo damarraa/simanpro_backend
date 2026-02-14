@@ -11,6 +11,12 @@ class UserPolicy
     use HandlesAuthorization;
 
     /**
+     * 16/07/2025 - Modifikasi penamaan Policy.
+     * Standar Filament Generate menggunakan _ (Underscore) diubah
+     * menjadi :: (Double colon).
+     */
+
+    /**
      * Determine whether the user can view any models.
      *
      * @param  \App\Models\User  $user
@@ -18,7 +24,8 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->can('view_any_user');
+        return $user->can('view_any::user');
+        // return $user->can('view_any_user');
     }
 
     /**
@@ -26,10 +33,21 @@ class UserPolicy
      *
      * @param  \App\Models\User  $user
      * @return bool
+     * 
+     * 10/07/2025 - Penambahan parameter model
      */
-    public function view(User $user): bool
+    public function view(User $user, User $model): bool
     {
-        return $user->can('view_user');
+        // Original version
+        // return $user->can('view_user');
+
+        /**
+         * 10/07/2025 - Penambahan logika model
+         * $model disini adalah $user yang sedang coba dilihat.
+         * Skenario: Siapa yang boleh melihat detail satu user?
+         * Aturan: Boleh jika punya izin atau jika melihat profil sendiri.
+         */
+        return $user->id === $model->id || $user->can('view::user');
     }
 
     /**
@@ -40,7 +58,8 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('create_user');
+        return $user->can('create::user');
+        // return $user->can('create_user');
     }
 
     /**
@@ -49,9 +68,18 @@ class UserPolicy
      * @param  \App\Models\User  $user
      * @return bool
      */
-    public function update(User $user): bool
+    public function update(User $user, User $model): bool
     {
-        return $user->can('update_user');
+        // Original version
+        // return $user->can('update_user');
+        
+        /**
+         * 10/07/2025 - Penambahan logika model
+         * $model disini adalah $user yang boleh edit data user.
+         * Skenario: Siapa yang boleh melihat data user?
+         * Aturan: Boleh jika punya izin atau jika mengedit profil sendiri.
+         */
+        return $user->id === $model->id || $user->can('update::user');
     }
 
     /**
@@ -60,9 +88,24 @@ class UserPolicy
      * @param  \App\Models\User  $user
      * @return bool
      */
-    public function delete(User $user): bool
+    public function delete(User $user, User $model): bool
     {
-        return $user->can('delete_user');
+        // Original Version
+        // return $user->can('delete_user');
+
+        /**
+         * 10/07/2025
+         * $model disini adalah user yang coba dihapus.
+         * Skenario: Siapa yang boleh menghapus user?
+         * Aturan: Boleh jika punya izin dan tidak sedang mencoba menghapus diri sendiri.
+         */
+        if ($user->id === $model->id) {
+            return false;
+        }
+
+        return $user->can('delete::user');
+
+        // return $user->can('delete_user');
     }
 
     /**
@@ -73,7 +116,8 @@ class UserPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->can('delete_any_user');
+        return $user->can('delete_any::user');
+        // return $user->can('delete_any_user');
     }
 
     /**
@@ -84,7 +128,8 @@ class UserPolicy
      */
     public function forceDelete(User $user): bool
     {
-        return $user->can('force_delete_user');
+        return $user->can('force_delete::user');
+        // return $user->can('force_delete_user');
     }
 
     /**
@@ -95,7 +140,8 @@ class UserPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->can('force_delete_any_user');
+        return $user->can('force_delete_any::user');
+        // return $user->can('force_delete_any_user');
     }
 
     /**
@@ -106,7 +152,8 @@ class UserPolicy
      */
     public function restore(User $user): bool
     {
-        return $user->can('restore_user');
+        return $user->can('restore::user');
+        // return $user->can('restore_user');
     }
 
     /**
@@ -117,7 +164,8 @@ class UserPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->can('restore_any_user');
+        return $user->can('restore_any::user');
+        // return $user->can('restore_any_user');
     }
 
     /**
@@ -128,7 +176,8 @@ class UserPolicy
      */
     public function replicate(User $user): bool
     {
-        return $user->can('replicate_user');
+        return $user->can('replicate::user');
+        // return $user->can('replicate_user');
     }
 
     /**
@@ -139,6 +188,7 @@ class UserPolicy
      */
     public function reorder(User $user): bool
     {
-        return $user->can('reorder_user');
+        return $user->can('reorder::user');
+        // return $user->can('reorder_user');
     }
 }

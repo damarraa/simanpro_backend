@@ -15,7 +15,9 @@ class Supplier extends Model
     protected $fillable = [
         'name',
         'address',
-        'phone'
+        'phone',
+        'pic',
+        'notes'
     ];
 
     public function materials(): HasMany

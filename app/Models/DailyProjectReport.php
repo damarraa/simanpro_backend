@@ -17,9 +17,19 @@ class DailyProjectReport extends Model
         'start_time',
         'end_time',
         'notes',
+        'supervisor_name',
+        'supervisor_position',
+        'supervisor_signature',
+        'pictures',
+        'attachments',
         'submitted_by',
         'project_id',
         'user_id'
+    ];
+
+    protected $casts = [
+        'pictures' => 'array',
+        'attachments' => 'array',
     ];
 
     public function project(): BelongsTo

@@ -16,11 +16,17 @@ class Material extends Model
     protected $fillable = [
         'sku',
         'name',
+        'category',
         'description',
         'unit',
+        'price',
         'picture_path',
         'is_dpt',
         'supplier_id'
+    ];
+    
+    protected $casts = [
+        'picture_path' => 'array',
     ];
 
     public function supplier(): BelongsTo

@@ -14,7 +14,8 @@ class JobSeeder extends Seeder
     public function run(): void
     {
         JobType::create([
-            'job_type' => 'Konstruksi'
+            'job_type' => 'Konstruksi',
+            'job_type' => 'Sipil',
         ]);
     }
 }
